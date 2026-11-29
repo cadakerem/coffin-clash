@@ -30,7 +30,7 @@ Whoever's tower runs out of health first loses.
 2. Open the `.sln` solution file in **Visual Studio**.
 3. Restore NuGet packages, build, and run the project! (All necessary MonoGame Content assets are included).
 
-## 🧑‍💻 Developer & Contributions
+## 🤝 Developer & Contributions
 Developed by Kerem Barbaros Karnabat ([@cadakerem](https://github.com/cadakerem)).
 
 
