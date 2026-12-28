@@ -65,6 +65,7 @@ namespace CoffinGame
         List<Bullet> bullets = new List<Bullet>();
         int waveCount = 0;
         KeyboardState previousState;
+        readonly PhoneControls phones = new PhoneControls();
 
         public Game1()
         {
@@ -118,19 +119,29 @@ namespace CoffinGame
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             KeyboardState ks = Keyboard.GetState();
 
+            bool Pressed(Keys key) => ks.IsKeyDown(key) && previousState.IsKeyUp(key);
+            // Each wave targets one tower. Keep the actual firing and purchase rules below.
+            int targetSide = _currentState == GameState.Invasion && monsters.Count > 0 ? monsters[0].TargetSide : 0;
+            phones.Update(GraphicsDevice, _currentState.ToString(), targetSide, Pressed(Keys.F2), Pressed(Keys.F3));
+            bool confirm = Pressed(Keys.Space) || phones.Confirm;
+            bool fire1 = Pressed(Keys.D) || phones.Fire1;
+            bool fire2 = Pressed(Keys.Left) || phones.Fire2;
+            bool upgrade1 = Pressed(Keys.W) || phones.Upgrade1;
+            bool upgrade2 = Pressed(Keys.Up) || phones.Upgrade2;
+
             // menu keys
             if (_currentState == GameState.Menu)
             {
                 if (ks.IsKeyDown(Keys.Escape)) Exit();
-                if (ks.IsKeyDown(Keys.Space) && previousState.IsKeyUp(Keys.Space)) { ResetGame(); _currentState = GameState.Combat; }
+                if (confirm) { ResetGame(); _currentState = GameState.Combat; }
             }
             
             // combat keys
             else if (_currentState == GameState.Combat)
             {
                 roundTimer -= dt;
-                if (ks.IsKeyDown(Keys.D) && previousState.IsKeyUp(Keys.D)) FireBullet(true);
-                if (ks.IsKeyDown(Keys.Left) && previousState.IsKeyUp(Keys.Left)) FireBullet(false);
+                if (fire1) FireBullet(true);
+                if (fire2) FireBullet(false);
 
                 // hit back bug fix
                 if (mainCoffin.Bounds.Intersects(player1.Bounds)) coffinVelocity = 400f;
@@ -150,21 +161,21 @@ namespace CoffinGame
             // shop keys
             else if (_currentState == GameState.Shop)
             {
-                if (ks.IsKeyDown(Keys.W) && previousState.IsKeyUp(Keys.W) && p1Gold >= 500) 
+                if (upgrade1 && p1Gold >= 500)
                 { 
                     p1Gold -= 500; 
                     player1.Level++;
                     p1PushPower += 0.2f; 
                 }
                 
-                if (ks.IsKeyDown(Keys.Up) && previousState.IsKeyUp(Keys.Up) && p2Gold >= 500) 
+                if (upgrade2 && p2Gold >= 500)
                 { 
                     p2Gold -= 500; 
                     player2.Level++;
                     p2PushPower += 0.2f; 
                 }
                 
-                if (ks.IsKeyDown(Keys.Space) && previousState.IsKeyUp(Keys.Space)) 
+                if (confirm)
                 { 
                     bullets.Clear(); // bullet fix
                     waveCount++; 
@@ -190,8 +201,8 @@ namespace CoffinGame
                         continue;
                     }
 
-                    if (target == player1 && ks.IsKeyDown(Keys.D) && previousState.IsKeyUp(Keys.D)) FireBullet(true);
-                    if (target == player2 && ks.IsKeyDown(Keys.Left) && previousState.IsKeyUp(Keys.Left)) FireBullet(false);
+                    if (target == player1 && fire1) FireBullet(true);
+                    if (target == player2 && fire2) FireBullet(false);
                 }
 
                 UpdateBullets(dt);
@@ -215,12 +226,18 @@ namespace CoffinGame
             // game over keys
             else if (_currentState == GameState.GameOver)
             {
-                if (ks.IsKeyDown(Keys.Space) && previousState.IsKeyUp(Keys.Space)) _currentState = GameState.Menu;
+                if (confirm) _currentState = GameState.Menu;
                 if (ks.IsKeyDown(Keys.Escape)) Exit();
             }
 
             previousState = ks;
             base.Update(gameTime);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) phones.Dispose();
+            base.Dispose(disposing);
         }
 
         // bullet system
@@ -330,6 +347,7 @@ namespace CoffinGame
                     _spriteBatch.DrawString(_font, "PRESS [SPACE] TO SUMMON MONSTERS", new Vector2(740, 660), Color.Yellow);
                 }
             }
+            phones.Draw(_spriteBatch, _pixel, _font, _currentState == GameState.Menu);
             _spriteBatch.End();
             base.Draw(gameTime);
         }

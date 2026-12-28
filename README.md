@@ -21,6 +21,31 @@ Whoever's tower runs out of health first loses.
 - **Space:** Start game / confirm in Shop / return to menu after Game Over.
 - **Esc:** Quit.
 
+### Optional phone controls (DesktopGL)
+
+Two people can play on one computer without sharing keys. Either tower can use a phone, or both can. The keyboard always works. The normal build needs no Node.js or SDK. Its F2 panel points here.
+
+For the phone build, use the .NET 8 SDK, Git, Node.js 22+ and npm. Run these commands in the project folder. Install the SDK once per output folder. Check that Git prints `35e3a4132e9a8eced61333e1b179463ba9e55c09` before running npm.
+
+```sh
+dotnet build -c Release -p:PhoneControls=true
+git clone --depth 1 --branch v0.40.5 https://github.com/controller-plus/sdk.git bin/Release/net8.0/Phones/sdk
+git -C bin/Release/net8.0/Phones/sdk rev-parse HEAD
+npm ci --prefix bin/Release/net8.0/Phones/sdk --omit=dev --ignore-scripts --no-audit --no-fund
+```
+
+Keep the [SDK Integration License and notices](https://github.com/controller-plus/sdk/blob/35e3a4132e9a8eced61333e1b179463ba9e55c09/LICENSE.md) in the SDK directory. To run the local host tests, use `node --test bin/Release/net8.0/Phones/host.test.mjs`.
+
+1. Replace the example below with the computer's private Wi-Fi IPv4 address. Use a trusted network only. Local HTTP and WebSockets are unencrypted. Anyone with the QR on that network can take a free phone slot.
+   ```sh
+   dotnet bin/Release/net8.0/coffin-clash.dll --phones 192.168.1.20
+   ```
+2. Press **F2**, then **F3** to start the Controller+ host on this computer (TCP 49511). On the same Wi-Fi, scan the QR on the game screen with the phone camera and open it in a browser. No app or account needed. Choose **P1** (left, cyan) or **P2** (right, tomato). Press F2 again to show or hide the panel at any time. Play continues while it is open.
+3. Either player can start. Tap **Fire** once per arrow. In the Shop, **Upgrade** spends 500 gold if available. **Summon** ends shopping for both. Only the tower under attack fires during Invasion. **To menu** returns both players after Game Over.
+4. Keep the same tab to reconnect within five minutes of a drop. **Leave** frees that tower and changes the QR. In the open panel, F3 stops all phone connections or retries a failed start. Check the address, port and SDK installation if it fails. Omit `--phones` to play offline.
+
+The game starts Node only on request. The local SDK host serves this game's page and SDK client modules. The browser keeps the invitation and reconnect ticket in tab storage. Only the phase, tower availability and actions cross the game process boundary along with pairing and connection status. The game keeps scores, damage and purchases. No public relay, analytics or internet service is needed to play. Sessions last up to six hours.
+
 ## 🛠️ Tech Stack
 - **C#**
 - **MonoGame Framework**

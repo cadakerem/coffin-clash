@@ -1,0 +1,60 @@
+* { box-sizing: border-box }
+body {
+    --gold: #ffd57e;
+    --accent: var(--gold);
+    margin: 0;
+    color: #fff5e5;
+    background: radial-gradient(ellipse at top, #483148, #171323 72%);
+    font: 600 18px system-ui, sans-serif;
+}
+main {
+    max-width: 900px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: auto;
+    display: grid;
+    grid-template-rows: auto 1fr 1fr;
+    padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+             max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    gap: 14px;
+}
+header, #actions { display: flex; align-items: center; gap: 14px }
+header { color: var(--gold); border-bottom: 1px solid #ffd57e55; padding-bottom: 12px }
+header strong { flex: 1; font: bold clamp(18px, 4vw, 28px) Georgia, serif; letter-spacing: .03em }
+svg { width: 32px; fill: currentColor }
+section { text-align: center; align-self: center }
+#seat { letter-spacing: .12em; text-transform: uppercase; font-size: 15px; color: var(--accent) }
+h1 { font: bold clamp(32px, 9vmin, 60px) Georgia, serif; margin: 12px 0 }
+#hint { color: #e2cede; font-size: clamp(16px, 4vmin, 21px); margin: 0; text-wrap: balance }
+button {
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    border-radius: 12px;
+    font: inherit;
+}
+button:focus-visible { outline: 3px solid white; outline-offset: 5px }
+#leave { color: inherit; background: #171323; border: 1px solid #80607b; font-size: 16px; padding: 12px 18px }
+#actions { align-items: stretch; max-height: 320px; align-self: center; height: 100% }
+#actions button {
+    flex: 1;
+    padding: 8px;
+    background: var(--accent);
+    border: 2px solid #fff7;
+    color: #171323;
+    box-shadow: inset 0 -8px #17132340, 0 5px 0 #090511;
+    font-size: clamp(21px, 6vmin, 42px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+#actions button:active { transform: translateY(4px); box-shadow: inset 0 6px #17132344 }
+#actions button:only-child { font-size: clamp(32px, 10vmin, 68px) }
+#actions small { display: block; margin-top: 10px; font-size: 16px; font-weight: 600 }
+@media (max-height: 460px) {
+    main { gap: 8px; padding-block: 8px 16px }
+    header { padding-bottom: 5px }
+    h1 { margin: 2px 0; font-size: 30px }
+    #actions small { margin-top: 4px }
+}
